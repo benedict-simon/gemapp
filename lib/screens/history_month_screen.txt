@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import '../models/transaction_model.dart';
+import '../widgets/transaction_tile.dart';
+import '../widgets/shared_widgets.dart';
+import '../utils/helpers.dart';
+
+class HistoryMonthScreen extends StatelessWidget {
+  final String monthKey;
+  final List<TransactionModel> transactions;
+  final String totalLabel;
+  final Color color;
+  final double total;
+
+  const HistoryMonthScreen({
+    super.key,
+    required this.monthKey,
+    required this.transactions,
+    required this.totalLabel,
+    required this.color,
+    required this.total,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = monthKey.split('-');
+    final dt = DateTime(int.parse(parts[0]), int.parse(parts[1]));
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_monthLabel(dt)),
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+      ),
+      backgroundColor: const Color(0xFFF5F5F5),
+      body: ListView.builder(
+        padding: const EdgeInsets.only(top: 8, bottom: 80),
+        itemCount: transactions.length + 1,
+        itemBuilder: (context, i) {
+          if (i == 0) {
+            return TotalHeader(
+              label: totalLabel,
+              value: formatPeso(total),
+              color: color,
+            );
+          }
+          return TransactionTile(
+            transaction: transactions[i - 1],
+            showDate: true,
+          );
+        },
+      ),
+    );
+  }
+
+  String _monthLabel(DateTime dt) {
+    const months = [
+      'January', 'February', 'March', 'April',
+      'May', 'June', 'July', 'August',
+      'September', 'October', 'November', 'December'
+    ];
+    return '${months[dt.month - 1]} ${dt.year}';
+  }
+}
